@@ -1,7 +1,6 @@
 using Azure.Identity;
 using BSE.Identity.Blazor.Client.Areas.Identity;
 using BSE.Identity.Blazor.Client.Data;
-using BSE.Identity.Blazor.Client.Extensions;
 using BSE.Identity.Blazor.Client.Models;
 using BSE.Identity.Blazor.Client.Services;
 using Microsoft.AspNetCore.Components.Authorization;
