@@ -69,7 +69,13 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 // Configure AddFluentUIComponents() service collection extension
 builder.Services.AddHttpClient();
 
-builder.Services.AddFluentUIComponents();
+builder.Services.AddFluentUIComponents(config =>
+{
+    //config.UseGlobalOverlay = false;
+
+    config.DefaultValues.For<FluentStack>().Set(p => p.HorizontalGap, "10px");
+    config.DefaultValues.For<FluentStack>().Set(p => p.VerticalGap, "10px");
+});
 
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
@@ -101,6 +107,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

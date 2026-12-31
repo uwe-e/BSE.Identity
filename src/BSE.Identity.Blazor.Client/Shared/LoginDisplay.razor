@@ -3,22 +3,17 @@
 
 <AuthorizeView>
     <Authorized>
-        <div slot="end">
-            <FluentButton id="btnOpen1" Appearance="Appearance.Stealth" slot="end" @onclick="@(() => open = !open)">
+        <div>
+            <FluentButton id="btnOpen1" Appearance="ButtonAppearance.Subtle" IconEnd="@GetChevronIcon()">
                 @context.User.Identity?.Name
-                <FluentIcon Slot="end" Value="@GetChevronIcon()" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Neutral" />
             </FluentButton>
 
-            <FluentMenu Anchor="btnOpen1" @bind-Open="open">
-
+            <FluentMenu Trigger="btnOpen1" OpenedChanged="@(value => open = value)">
                 <FluentMenuItem>
-                    <div slot="end">
-                        <form method="post" id="frmLogout" action="Identity/Account/Logout">
-                            <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent">@Localize["Btn_Submit"]</FluentButton>
-                        </form>
-                    </div>
+                    <form method="post" id="frmLogout" action="Identity/Account/Logout">
+                        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">@Localize["Btn_Submit"]</FluentButton>
+                    </form>
                 </FluentMenuItem>
-
             </FluentMenu>
         </div>
     </Authorized>

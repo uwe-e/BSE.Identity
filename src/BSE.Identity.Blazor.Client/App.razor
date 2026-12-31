@@ -1,15 +1,20 @@
 ﻿@using BSE.Identity.Blazor.Client.Pages
 
 <CascadingAuthenticationState>
-    <FluentDialogProvider />
-    <FluentToastProvider />
-    <FluentMenuProvider />
+    <FluentProviders />
 
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" >
                 <NotAuthorized>
-                    <RedirectToLogin />
+                    @if (context.User.Identity?.IsAuthenticated == true)
+                    {
+                        <p role="alert">You are not authorized to access this page.</p>
+                    }
+                    else
+                    {
+                        <RedirectToLogin />
+                    }
                 </NotAuthorized>
             </AuthorizeRouteView>
             <FocusOnNavigate RouteData="@routeData" Selector="h1" />

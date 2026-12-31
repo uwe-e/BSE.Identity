@@ -3,23 +3,17 @@
 
 @using BSE.Identity.Blazor.Client.ViewModels
 @using Microsoft.FluentUI.AspNetCore.Components
-@using Microsoft.AspNetCore.Identity
 
 @inject IStringLocalizer<Index> Localize
 @inject IStringLocalizer<ChangePasswordViewModel> LocalizerChangePassword
 
 <PageTitle>@Localize["Txt_PageTitle"]</PageTitle>
 
-<FluentTabs Size="TabSize.Large">
-    <FluentTab Icon="@(Icon.FromType<Icons.Regular.Size20.PeopleList>())" Label="@Localize["Txt_TabTitle_UserManagement"]" Id="tab-1">
-        <Content>
-            <BSE.Identity.Blazor.Client.Components.UserManagement/>
-        </Content>
+<FluentTabs Class="management-tabs" Size="TabsSize.Large">
+    <FluentTab IconStart="@(Icon.FromType<Icons.Regular.Size20.PeopleList>())" Header="@Localize["Txt_TabTitle_UserManagement"]" Id="tab-1">
+        <BSE.Identity.Blazor.Client.Components.UserManagement />
     </FluentTab>
-    <FluentTab Icon="@(Icon.FromType<Icons.Regular.Size20.FolderPerson>())" Label="@Localize["Txt_TabTitle_RoleManagement"]" Id="tab-2">
-        <Content>
-            <BSE.Identity.Blazor.Client.Components.RoleManagement />
-        </Content>
+    <FluentTab IconStart="@(Icon.FromType<Icons.Regular.Size20.FolderPerson>())" Header="@Localize["Txt_TabTitle_RoleManagement"]" Id="tab-2">
+        <BSE.Identity.Blazor.Client.Components.RoleManagement />
     </FluentTab>
-
 </FluentTabs>

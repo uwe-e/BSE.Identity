@@ -1,16 +1,16 @@
 ﻿@inject NavigationManager Navigation
 @inject IStringLocalizer<NavigationBar> Localize
 
-<FluentToolbar Style="width: 100%">
-    <FluentButton slot="start" OnClick="@OnNavigateToUserManagement" Disabled="_disabled == NavBarViewState.None">
-        <FluentIcon Slot="start" Value="@(Icon.FromType<Icons.Regular.Size20.PeopleList>())" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Accent" />
+<FluentStack Style="width: 100%">
+    <FluentButton OnClick="@OnNavigateToUserManagement" Disabled="_disabled == NavBarViewState.None">
+        <FluentIcon Slot="FluentSlot.Start" Value="@(Icon.FromType<Icons.Regular.Size20.PeopleList>())" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Primary" />
         @Localize["Btn_UserManagement"]
     </FluentButton>
     <FluentButton OnClick="@OnNavigateToRoleManagement" Disabled="_disabled == NavBarViewState.Roles">
-        <FluentIcon Slot="start" Value="@(Icon.FromType<Icons.Regular.Size20.FolderPerson>())" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Accent" />
+        <FluentIcon Slot="FluentSlot.Start" Value="@(Icon.FromType<Icons.Regular.Size20.FolderPerson>())" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Primary" />
         @Localize["Btn_RoleManagement"]
     </FluentButton>
-</FluentToolbar>
+</FluentStack>
 
 @code {
     NavBarViewState _disabled;

@@ -1,21 +1,21 @@
 ﻿/*QuickReset*/
 
 * {
-    margin: 0;
     box-sizing: border-box;
 }
 
 body {
-    --body-font: Segoe UI, sans-serif;
-    font-family: var(--body-font);
-    font-size: var(--type-ramp-base-font-size);
-    line-height: var(--type-ramp-base-line-height);
-    background-color: var(--fill-color);
     margin: 0;
-    /* this */
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
+    padding: 0;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: var(--fontFamilyBase);
+    font-size: var(--fontSizeBase300);
+    line-height: var(--lineHeightBase300);
+    font-weight: var(--fontWeightRegular);
+    color: var(--colorNeutralForeground1);
+    background-color: var(--colorNeutralBackground1);
+    scrollbar-color: var(--colorNeutralForeground4) var(--colorNeutralBackground2);
 }
 
 .container {
@@ -69,9 +69,9 @@ footer {
 
 .navigation {
     grid-area: navigation;
-    background-color: var(--fill-color);
-    color: var(--neutral-foreground-rest);
-    padding-left: calc(var(--design-unit) * 3px);
+    background-color: var(--colorNeutralBackground1);
+    color: var(--colorNeutralForeground1);
+    padding-left: 12px;
 }
 
     .navigation > ul {
@@ -80,9 +80,9 @@ footer {
     }
 
     .navigation h1 {
-        font-size: var(--type-ramp-plus-1-font-size);
-        line-height: var(--type-ramp-plus-1-line-height);
-        padding: 15px calc((10 + (var(--design-unit) * 2 * var(--density))) * 1px);
+        font-size: var(--fontSizeBase400);
+        line-height: var(--lineHeightBase400);
+        padding: 15px 18px;
         margin: 0;
     }
 
@@ -97,10 +97,10 @@ footer {
 .content {
     grid-area: content;
     --elevation: 2;
-    background-color: var(--fill-color);
-    color: var(--neutral-foreground-rest);
-    padding-inline-start: calc(var(--design-unit) * 6px);
-    padding-inline-end: calc(var(--design-unit) * 6px);
+    background-color: var(--colorNeutralBackground1);
+    color: var(--colorNeutralForeground1);
+    padding-inline-start: 24px;
+    padding-inline-end: 24px;
     
     
     flex-grow: 1;
@@ -148,4 +148,12 @@ footer {
     position: relative;
     padding: 1rem 1rem;
     border: 1px solid transparent;
+}
+
+#global-overlay:not(:defined) {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
 }
