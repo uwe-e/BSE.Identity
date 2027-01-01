@@ -12,7 +12,12 @@ namespace BSE.Identity.Blazor.Client.Extensions
             using var scope = host.Services.CreateScope();
             
             using var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            context.Database.Migrate();
+            
+            var pendingMigrations = context.Database.GetPendingMigrations();
+            if (pendingMigrations.Any())
+            {
+                context.Database.Migrate();
+            }
 
             string ADMIN_ID = "3bbd9329-5316-425a-be8c-fa514c50a5b1";
             string ROLE_ID = "332ce434-e26f-4307-97f3-e3d411fecc07";

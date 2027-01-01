@@ -1,7 +1,6 @@
 using Azure.Identity;
 using BSE.Identity.Blazor.Client.Areas.Identity;
 using BSE.Identity.Blazor.Client.Data;
-using BSE.Identity.Blazor.Client.Extensions;
 using BSE.Identity.Blazor.Client.Models;
 using BSE.Identity.Blazor.Client.Services;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -66,11 +65,18 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddScoped<AuthenticationStateProvider, RevalidatingIdentityAuthenticationStateProvider<ApplicationUser>>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<RoleChangeNotifier>();
 
 // Configure AddFluentUIComponents() service collection extension
 builder.Services.AddHttpClient();
 
-builder.Services.AddFluentUIComponents();
+builder.Services.AddFluentUIComponents(config =>
+{
+    //config.UseGlobalOverlay = false;
+
+    config.DefaultValues.For<FluentStack>().Set(p => p.HorizontalGap, "10px");
+    config.DefaultValues.For<FluentStack>().Set(p => p.VerticalGap, "10px");
+});
 
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 
@@ -102,6 +108,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

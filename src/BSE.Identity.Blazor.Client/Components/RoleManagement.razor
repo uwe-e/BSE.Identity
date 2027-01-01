@@ -1,32 +1,36 @@
-﻿@using BSE.Identity.Blazor.Client.Services
+@using BSE.Identity.Blazor.Client.Services
 @using BSE.Identity.Blazor.Client.ViewModels;
 @using Microsoft.FluentUI.AspNetCore.Components
 
 @inject IRoleService RoleService
 @inject IStringLocalizer<RoleManagement> Localize
 @inject IDialogService DialogService
+@inject RoleChangeNotifier RoleChangeNotifier
 
-<FluentToolbar Style="margin-top: 20px; width: 100%; border: 0px solid var(--accent-fill-rest)">
-    <FluentLabel Typo="@Typography.Header">@Localize["Txt_GridHeader"]</FluentLabel>
-    <FluentButton slot="end" Appearance="Appearance.Accent" OnClick="@OnCreateRole">
-        <FluentIcon Slot="start" Value="@(Icon.FromType<Icons.Regular.Size20.FolderPerson>())" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Fill" />
-        @Localize["Btn_NewRole"]
-    </FluentButton>
-</FluentToolbar>
+<div class="management-page">
+    <FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Style="margin-top: 20px; width: 100%">
+        <h2>@Localize["Txt_GridHeader"]</h2>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@OnCreateRole" IconStart="@(new Icons.Regular.Size20.FolderPerson())">
+            @Localize["Btn_NewRole"]
+        </FluentButton>
+    </FluentStack>
 
-<ProgressOverlayPanel Style="height:500px; margin-top: 20px;" Visible="Roles is null">
-<FluentDataGrid Items="@Roles" Virtualize="true" ItemSize="40" role="grid" TGridItem="RoleViewModel">
-    <PropertyColumn Property="@(u => u.Name)" Title="@Localize["Grid_Column_RoleName"]" Sortable="true" />
-    <TemplateColumn Title="Actions" Align="Align.End">
-        <FluentButton OnClick="@(() => OnEditRole(context))">
-            <FluentIcon Value="@(Icon.FromType<Icons.Regular.Size20.Edit>())" />
-        </FluentButton>
-        <FluentButton OnClick="@(() => OnDeleteRole(context))">
-                <FluentIcon Value="@(Icon.FromType<Icons.Regular.Size20.Delete>())" Color="@Microsoft.FluentUI.AspNetCore.Components.Color.Custom" CustomColor="red" />
-        </FluentButton>
-    </TemplateColumn>
-</FluentDataGrid>
-</ProgressOverlayPanel>
+    <ProgressOverlayPanel Style="flex: 1; min-height: 0; margin-top: 20px;" Visible="Roles is null" >
+        
+        <FluentDataGrid Items="@Roles" Virtualize="true" ItemSize="40" role="grid" TGridItem="RoleViewModel" GenerateHeader="DataGridGeneratedHeaderType.Sticky">
+            <PropertyColumn Property="@(u => u.Name)" Title="@Localize["Grid_Column_RoleName"]" Sortable="true" />
+            <TemplateColumn Title="Actions" Align="DataGridCellAlignment.End">
+                <FluentButton OnClick="@(() => OnEditRole(context))" IconOnly="true">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Edit().WithColor(Color.Primary))" />
+                </FluentButton>
+                <FluentButton OnClick="@(() => OnDeleteRole(context))" IconOnly="true">
+                        <FluentIcon Value="@(new Icons.Regular.Size20.Delete())" Style="color: red" />
+                </FluentButton>
+            </TemplateColumn>
+        </FluentDataGrid>
+
+    </ProgressOverlayPanel>
+</div>
 
 @code {
 
@@ -43,39 +47,35 @@
 
     async Task OnCreateRole()
     {
-        /*
-        * If we have an existing model, we date up. If not we create a new one
-        */
-
-        await DialogService.ShowDialogAsync<EditRole>(new DialogParameters()
+        var result = await DialogService.ShowDialogAsync<EditRole>(options =>
         {
-            OnDialogResult = DialogService.CreateDialogCallback(this, OnRoleCreated),
-            Modal = true,
-            PreventDismissOnOverlayClick = true
+            options.Modal = true;
+            options.Header.CloseAction.Visible = true;
         });
+        await OnRoleChanged(result);
     }
 
     async Task OnEditRole(RoleViewModel model)
     {
-        /*
-        * If we have an existing model, we date up. If not we create a new one
-        */
-        await DialogService.ShowPanelAsync<EditRole>(model, new DialogParameters()
+        var result = await DialogService.ShowDialogAsync<EditRole>(options =>
         {
-            OnDialogResult = DialogService.CreateDialogCallback(this, OnRoleCreated),
-            Modal = true,
-            PreventDismissOnOverlayClick = true
+            options.Modal = true;
+            options.Alignment = DialogAlignment.End;
+            options.Header.CloseAction.Visible = true;
+            options.Parameters.Add(nameof(EditRole.Content), new RoleViewModel { Id = model.Id, Name = model.Name, IsSelected = model.IsSelected });
         });
+        await OnRoleChanged(result);
     }
 
-    async Task OnRoleCreated(DialogResult result)
+    async Task OnRoleChanged(DialogResult result)
     {
         if (!result.Cancelled)
         {
+            await RoleChangeNotifier.NotifyAsync();
+
             Roles = null;
             Roles = await RoleService.GetRolesAsync();
         }
-        await Task.CompletedTask;
     }
 
     async Task OnDeleteRole(RoleViewModel model)
@@ -84,13 +84,14 @@
         string dialogResultNo = Localize.GetString("Dlg_Result_No");
         string dialogTitle = Localize.GetString("Dlg_RoleDeletion_Title");
         string dialogMessage = Localize.GetString("Dlg_RoleDeletion_Message", model.Name);
-        var dialog = await DialogService.ShowConfirmationAsync(dialogMessage, dialogResultYes, dialogResultNo, dialogTitle);
-        var result = await dialog.Result;
+        var result = await DialogService.ShowConfirmationAsync(dialogMessage, dialogTitle, dialogResultYes, dialogResultNo);
         if (!result.Cancelled)
         {
             var identityResult = await RoleService.DeleteRoleAsync(model.Id);
             if (identityResult.Succeeded)
             {
+                await RoleChangeNotifier.NotifyAsync();
+
                 Roles = null;
                 Roles = await RoleService.GetRolesAsync();
             }

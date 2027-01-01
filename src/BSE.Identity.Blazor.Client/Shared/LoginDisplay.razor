@@ -1,34 +1,19 @@
 ﻿@inject IStringLocalizer<LoginDisplay> Localize
 
-
 <AuthorizeView>
     <Authorized>
-        <div slot="end">
-            <FluentButton id="btnOpen1" Appearance="Appearance.Stealth" slot="end" @onclick="@(() => open = !open)">
-                @context.User.Identity?.Name
-                <FluentIcon Slot="end" Value="@GetChevronIcon()" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Neutral" />
-            </FluentButton>
-
-            <FluentMenu Anchor="btnOpen1" @bind-Open="open">
-
-                <FluentMenuItem>
-                    <div slot="end">
+        <div>
+            <FluentMenu>
+                <FluentMenuButton Appearance="ButtonAppearance.Transparent"
+                                  Label="@context.User.Identity?.Name"/>
+                <FluentMenuList>
+                    <FluentMenuItem>
                         <form method="post" id="frmLogout" action="Identity/Account/Logout">
-                            <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent">@Localize["Btn_Submit"]</FluentButton>
+                            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Transparent" Label="@Localize["Btn_Submit"]"/>
                         </form>
-                    </div>
-                </FluentMenuItem>
-
+                    </FluentMenuItem>
+                </FluentMenuList>
             </FluentMenu>
         </div>
     </Authorized>
 </AuthorizeView>
-
-@code {
-    bool open = false;
-
-    private Icon GetChevronIcon()
-    {
-        return open ? Icon.FromType<Icons.Regular.Size20.ChevronUp>() : Icon.FromType<Icons.Regular.Size20.ChevronDown>();
-    }
-}

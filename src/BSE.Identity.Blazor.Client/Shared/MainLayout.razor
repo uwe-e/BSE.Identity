@@ -3,24 +3,27 @@
 @inject IStringLocalizer<MainLayout> Localize
 
 <PageTitle>BSE.Identity.Blazor.Client</PageTitle>
-<header>
-    <FluentToolbar id="toolbar-fluent-components" style="width:100%">
-        <img src="/bse-logo-57x57.png" alt="My Logo" /><FluentLabel Typo="@Typography.H2">@Localize["Txt_PageHeader"]</FluentLabel>
-        <LoginDisplay />
-    </FluentToolbar>
-</header>
-<main>
-    <article class="content px-4">
-        @Body
-    </article>
-</main>
-<footer>
-    <FluentStack Orientation="Microsoft.FluentUI.AspNetCore.Components.Orientation.Horizontal" style="justify-content:end">
-        <FluentLabel Typo="@Typography.Body">@string.Format(Localize["Txt_Footer-Version"], _appVersion)</FluentLabel>
-        <FluentLabel Typo="@Typography.Body">@string.Format(Localize["Txt_Footer-Copyright"], DateTime.Now.Year)</FluentLabel>
-    </FluentStack>
-</footer>
-
+<div class="page">
+    <header>
+        <FluentStack id="toolbar-fluent-components" HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center">
+            <FluentStack Width="auto" VerticalAlignment="VerticalAlignment.Center">
+                <img src="/bse-logo-57x57.png" alt="My Logo" /><FluentText As="TextTag.H2">@Localize["Txt_PageHeader"]</FluentText>
+            </FluentStack>
+            <LoginDisplay />
+        </FluentStack>
+    </header>
+    <main>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+    <footer>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.End">
+            <FluentText As="TextTag.Paragraph">@string.Format(Localize["Txt_Footer-Version"], _appVersion)</FluentText>
+            <FluentText As="TextTag.Paragraph">@string.Format(Localize["Txt_Footer-Copyright"], DateTime.Now.Year)</FluentText>
+        </FluentStack>
+    </footer>
+</div>
 @code {
 
     private string? _appVersion;

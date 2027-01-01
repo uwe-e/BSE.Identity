@@ -1,41 +1,40 @@
-﻿@using BSE.Identity.Blazor.Client.Services
+@using BSE.Identity.Blazor.Client.Services
 @using BSE.Identity.Blazor.Client.ViewModels;
 @using Microsoft.AspNetCore.Identity
 
 @inherits EditFormDialogBase;
 
-@implements IDialogContentComponent<RoleViewModel>
-
 @inject IRoleService RoleService;
 @inject IStringLocalizer<EditRole> Localize
 
-<EditForm Model="@Content" OnValidSubmit="@HandleValidSubmit">
-    <FluentDialogHeader ShowDismiss="true">
-        <FluentStack VerticalAlignment="VerticalAlignment.Center">
-            <FluentIcon Value="@(Icon.FromType<Icons.Regular.Size24.FolderPeople>())" />
-            <FluentLabel Typo="Typography.PaneHeader">
+<FluentDialogBody>
+    <TitleTemplate>
+        <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="10px">
+            <FluentIcon Value="@(new Icons.Regular.Size24.FolderPeople())" />
+            <span>
                 @_pageHeader
-            </FluentLabel>
+            </span>
         </FluentStack>
 
-    </FluentDialogHeader>
+    </TitleTemplate>
+    <ChildContent>
+        <EditForm id="@FormId" Model="@Content" OnValidSubmit="@HandleValidSubmit">
+            <FluentStack Orientation="Microsoft.FluentUI.AspNetCore.Components.Orientation.Vertical" VerticalGap="10px">
 
-    <FluentDialogBody>
-        <FluentStack Orientation="Microsoft.FluentUI.AspNetCore.Components.Orientation.Vertical">
+                <DataAnnotationsValidator />
+                <FluentValidationSummary />
+                <ErrorMessenger @ref="ErrorMessenger" />
 
-            <DataAnnotationsValidator />
-            <FluentValidationSummary />
-            <ErrorMessenger @ref="ErrorMessenger" />
+                <FluentTextInput @bind-Value=@Content.Name TextInputType="TextInputType.Text" Spellcheck="true" style="width: 100%;" Label="@Localize["Label_RoleName"]" />
 
-            <FluentTextField @bind-Value=@Content.Name TextFieldType="TextFieldType.Text" Spellcheck="true" style="width: 100%;">@Localize["Label_RoleName"]</FluentTextField>
-
-        </FluentStack>
-    </FluentDialogBody>
-    <FluentDialogFooter>
-        <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent">@Localize["Btn_Submit"]</FluentButton>
+            </FluentStack>
+        </EditForm>
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton FormId="@FormId" Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">@Localize["Btn_Submit"]</FluentButton>
         <FluentButton OnClick="@OnCancel">@Localize["Btn_Cancel"]</FluentButton>
-    </FluentDialogFooter>
-</EditForm>
+    </ActionTemplate>
+</FluentDialogBody>
 
 @code {
 
@@ -46,7 +45,7 @@
 
     protected override Task OnInitializedAsync()
     {
-        _pageHeader = Content?.Id == null ? Localize["Txt_PageHeader_NewRole"] : Localize["Txt_PageHeader_UpdateRole"];
+        _pageHeader = Content.Id == null ? Localize["Txt_PageHeader_NewRole"] : Localize["Txt_PageHeader_UpdateRole"];
         return base.OnInitializedAsync();
     }
 
@@ -56,9 +55,8 @@
 
         IdentityResult? identityResult = null;
 
-        // Prefer null/empty check for Id, and avoid unnecessary nullable checks
-        var roleId = Content?.Id;
-        var roleName = Content?.Name;
+        var roleId = Content.Id;
+        var roleName = Content.Name;
 
         if (!string.IsNullOrWhiteSpace(roleId))
         {

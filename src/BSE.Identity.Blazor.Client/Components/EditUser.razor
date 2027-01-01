@@ -1,58 +1,56 @@
-﻿@using BSE.Identity.Blazor.Client.Models
+@using BSE.Identity.Blazor.Client.Models
 @using BSE.Identity.Blazor.Client.Services
 @using BSE.Identity.Blazor.Client.ViewModels
 
 @inherits EditFormDialogBase;
 
-@implements IDialogContentComponent<UserRolesViewModel>
-
 @inject IUserService UserService;
 @inject IRoleService RoleService;
 @inject IStringLocalizer<EditUser> Localize
 
-<EditForm Model="@Content" OnValidSubmit="@HandleValidSubmit">
-    <FluentDialogHeader ShowDismiss="true">
-        <FluentStack VerticalAlignment="VerticalAlignment.Center">
-            <FluentIcon Value="@(Icon.FromType<Icons.Regular.Size24.PeopleAdd>())" />
-            <FluentLabel Typo="Typography.PaneHeader">
+<FluentDialogBody>
+    <TitleTemplate>
+        <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="10px">
+            <FluentIcon Value="@(new Icons.Regular.Size24.PeopleAdd())" />
+            <span>
                 @Localize["Txt_PageHeader"]
-            </FluentLabel>
+            </span>
         </FluentStack>
 
-    </FluentDialogHeader>
+    </TitleTemplate>
+    <ChildContent>
+        <EditForm id="@FormId" Model="@Content" OnValidSubmit="@HandleValidSubmit">
+            <FluentStack Orientation="Microsoft.FluentUI.AspNetCore.Components.Orientation.Vertical" VerticalGap="10px">
 
-    <FluentDialogBody>
-        <FluentStack Orientation="Microsoft.FluentUI.AspNetCore.Components.Orientation.Vertical">
+                <DataAnnotationsValidator />
+                <FluentValidationSummary />
+                <ErrorMessenger @ref="ErrorMessenger" />
 
-            <DataAnnotationsValidator />
-            <FluentValidationSummary />
-            <ErrorMessenger @ref="ErrorMessenger" />
+                <FluentTextInput @bind-Value=@Content.Email TextInputType="TextInputType.Email" Disabled="true" style="width: 100%;" Label="@Localize["Label_EmailAddress"]" />
 
-            <FluentTextField @bind-Value=@Content.Email TextFieldType="TextFieldType.Email" Disabled="true" style="width: 100%;">@Localize["Label_EmailAddress"]</FluentTextField>
+                <FluentTextInput @bind-Value=@Content.FirstName TextInputType="TextInputType.Text" Disabled="false" style="width: 100%;" Label="@Localize["Label_FirstName"]" />
 
-            <FluentTextField @bind-Value=@Content.FirstName TextFieldType="TextFieldType.Text" Disabled="false" style="width: 100%;">@Localize["Label_FirstName"]</FluentTextField>
+                <FluentTextInput @bind-Value=@Content.LastName TextInputType="TextInputType.Text" style="width: 100%;" Label="@Localize["Label_LastName"]" />
 
-            <FluentTextField @bind-Value=@Content.LastName TextFieldType="TextFieldType.Text" style="width: 100%;">@Localize["Label_LastName"]</FluentTextField>
-
-            <FluentStack Orientation="Microsoft.FluentUI.AspNetCore.Components.Orientation.Vertical">
-                <FluentLabel Typo="Typography.Body">Roles</FluentLabel>
-                @if (Roles != null)
-                {
-                    foreach (var role in Roles)
+                <FluentStack Orientation="Orientation.Vertical">
+                    <FluentLabel Weight="@LabelWeight.Semibold">Roles</FluentLabel>
+                    @if (Roles != null)
                     {
-                        <FluentCheckbox @bind-Value=role.IsSelected>@role.Name</FluentCheckbox>
+                        foreach (var role in Roles)
+                        {
+                            <FluentCheckbox Margin="0" @bind-Value="role.IsSelected" Label="@role.Name" />
+                        }
                     }
-                }
+                </FluentStack>
+
             </FluentStack>
-
-        </FluentStack>
-    </FluentDialogBody>
-    <FluentDialogFooter>
-        <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent">@Localize["Btn_Submit"]</FluentButton>
+        </EditForm>
+    </ChildContent>
+    <ActionTemplate>
+        <FluentButton FormId="@FormId" Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">@Localize["Btn_Submit"]</FluentButton>
         <FluentButton OnClick="@OnCancel">Cancel</FluentButton>
-    </FluentDialogFooter>
-
-</EditForm>
+    </ActionTemplate>
+</FluentDialogBody>
 @code {
 
     [Parameter]
