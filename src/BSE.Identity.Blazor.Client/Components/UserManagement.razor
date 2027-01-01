@@ -2,10 +2,12 @@
 @using BSE.Identity.Blazor.Client.ViewModels
 @using BSE.Identity.Blazor.Client.Models
 
+@implements IDisposable
 @inject IStringLocalizer<UserManagement> Localize
 @inject IStringLocalizer<ChangePasswordViewModel> LocalizerChangePassword
 @inject IUserService UserService;
 @inject IDialogService DialogService
+@inject RoleChangeNotifier RoleChangeNotifier
 
 <div class="management-page">
     <FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Style="margin-top: 20px; width: 100%">
@@ -41,9 +43,16 @@
 @code {
 
     IQueryable<UserRolesViewModel>? Users;
-
+    
+    public void Dispose()
+    {
+        RoleChangeNotifier.RolesChanged -= RefreshUsersAsync;
+    }
+    
     protected override async Task OnInitializedAsync()
     {
+        RoleChangeNotifier.RolesChanged += RefreshUsersAsync;
+
         if (Users is null){
             Users = await UserService.GetAllUsersWithRolesAsync();
         }
@@ -117,5 +126,13 @@
             }
         }
     }
+
+    private Task RefreshUsersAsync() => InvokeAsync(async () =>
+    {
+        Users = null;
+        Users = await UserService.GetAllUsersWithRolesAsync();
+        
+        StateHasChanged();
+    });
 
 }

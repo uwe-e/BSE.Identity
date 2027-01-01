@@ -65,6 +65,7 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddScoped<AuthenticationStateProvider, RevalidatingIdentityAuthenticationStateProvider<ApplicationUser>>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<RoleChangeNotifier>();
 
 // Configure AddFluentUIComponents() service collection extension
 builder.Services.AddHttpClient();

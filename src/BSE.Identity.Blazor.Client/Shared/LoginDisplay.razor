@@ -1,29 +1,19 @@
 ﻿@inject IStringLocalizer<LoginDisplay> Localize
 
-
 <AuthorizeView>
     <Authorized>
         <div>
-            <FluentButton id="btnOpen1" Appearance="ButtonAppearance.Subtle" IconEnd="@GetChevronIcon()">
-                @context.User.Identity?.Name
-            </FluentButton>
-
-            <FluentMenu Trigger="btnOpen1" OpenedChanged="@(value => open = value)">
-                <FluentMenuItem>
-                    <form method="post" id="frmLogout" action="Identity/Account/Logout">
-                        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">@Localize["Btn_Submit"]</FluentButton>
-                    </form>
-                </FluentMenuItem>
+            <FluentMenu>
+                <FluentMenuButton Appearance="ButtonAppearance.Transparent"
+                                  Label="@context.User.Identity?.Name"/>
+                <FluentMenuList>
+                    <FluentMenuItem>
+                        <form method="post" id="frmLogout" action="Identity/Account/Logout">
+                            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Transparent" Label="@Localize["Btn_Submit"]"/>
+                        </form>
+                    </FluentMenuItem>
+                </FluentMenuList>
             </FluentMenu>
         </div>
     </Authorized>
 </AuthorizeView>
-
-@code {
-    bool open = false;
-
-    private Icon GetChevronIcon()
-    {
-        return open ? Icon.FromType<Icons.Regular.Size20.ChevronUp>() : Icon.FromType<Icons.Regular.Size20.ChevronDown>();
-    }
-}

@@ -5,6 +5,7 @@
 @inject IRoleService RoleService
 @inject IStringLocalizer<RoleManagement> Localize
 @inject IDialogService DialogService
+@inject RoleChangeNotifier RoleChangeNotifier
 
 <div class="management-page">
     <FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Style="margin-top: 20px; width: 100%">
@@ -70,6 +71,8 @@
     {
         if (!result.Cancelled)
         {
+            await RoleChangeNotifier.NotifyAsync();
+
             Roles = null;
             Roles = await RoleService.GetRolesAsync();
         }
@@ -87,6 +90,8 @@
             var identityResult = await RoleService.DeleteRoleAsync(model.Id);
             if (identityResult.Succeeded)
             {
+                await RoleChangeNotifier.NotifyAsync();
+
                 Roles = null;
                 Roles = await RoleService.GetRolesAsync();
             }
