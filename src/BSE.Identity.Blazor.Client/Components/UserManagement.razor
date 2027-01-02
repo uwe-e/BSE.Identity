@@ -1,48 +1,58 @@
-﻿@using BSE.Identity.Blazor.Client.Services
+@using BSE.Identity.Blazor.Client.Services
 @using BSE.Identity.Blazor.Client.ViewModels
 @using BSE.Identity.Blazor.Client.Models
 
+@implements IDisposable
 @inject IStringLocalizer<UserManagement> Localize
 @inject IStringLocalizer<ChangePasswordViewModel> LocalizerChangePassword
 @inject IUserService UserService;
 @inject IDialogService DialogService
+@inject RoleChangeNotifier RoleChangeNotifier
 
-<FluentToolbar Style="margin-top: 20px; width: 100%; border: 0px solid var(--accent-fill-rest)">
-    <FluentLabel Typo="@Typography.Header">@Localize["Txt_GridHeader"]</FluentLabel>
-    <FluentButton slot="end" Appearance="Appearance.Accent" OnClick="@OnCreateUser">
-        <FluentIcon Slot="start" Value="@(Icon.FromType<Icons.Regular.Size20.PeopleAdd>())" Color="Microsoft.FluentUI.AspNetCore.Components.Color.Fill" />
-        @Localize["Btn_NewUser"]
-    </FluentButton>
-</FluentToolbar>
+<div class="management-page">
+    <FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Style="margin-top: 20px; width: 100%">
+        <h2>@Localize["Txt_GridHeader"]</h2>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@OnCreateUser" IconStart="@(new Icons.Regular.Size20.PeopleAdd())">
+            @Localize["Btn_NewUser"]
+        </FluentButton>
+    </FluentStack>
+    <!-- height:500px; -->
+    <ProgressOverlayPanel Style="flex: 1; min-height: 0; margin-top: 20px;" Visible="Users is null">
 
-<ProgressOverlayPanel Style="height:500px; margin-top: 20px;" Visible="Users is null">
+        <FluentDataGrid id="manualGrid" Items="@Users" Virtualize="true" ItemSize="40" role="grid" TGridItem="UserRolesViewModel" GenerateHeader="DataGridGeneratedHeaderType.Sticky">
+            <PropertyColumn Property="@(u => u.UserName)" Title="@Localize["Grid_Column_UserName"]" Sortable="true" />
+            <PropertyColumn Property="@(u => u.FirstName)" Title="@Localize["Grid_Column_FirstName"]" Sortable="true" />
+            <PropertyColumn Property="@(u => u.LastName)" Title="@Localize["Grid_Column_LastName"]" Sortable="true" />
+            <PropertyColumn Property="@(u => string.Join(", ", u.Roles123.Select(r => r.Name)))" Title="@Localize["Grid_Column_Roles"]" Sortable="true" />
+            <TemplateColumn Title="@Localize["Grid_Column_Actions"]" Align="DataGridCellAlignment.End">
+                <FluentButton Title="@Localize["Grid_Column_Actions_EditUserData"]" OnClick="@(() => OnEditUser(context))" IconOnly="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Edit().WithColor(Color.Primary))" />
+                </FluentButton>
+                <FluentButton Title="@Localize["Grid_Column_Actions_ChangePassword"]" OnClick="@(() => OnChangePassword(context))" IconOnly="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Password().WithColor(Color.Primary))" />
+                </FluentButton>
+                <FluentButton Title="@Localize["Grid_Column_Actions_RemoveUser"]" OnClick="@(() => OnDeleteUser(context))" IconOnly="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Delete())" Style="color: red" />
+                </FluentButton>
+            </TemplateColumn>
+        </FluentDataGrid>
 
-    <FluentDataGrid id="manualGrid" Items="@Users" Virtualize="true" ItemSize="40" role="grid" TGridItem="UserRolesViewModel" GenerateHeader="GenerateHeaderOption.Sticky">
-        <PropertyColumn Property="@(u => u.UserName)" Title="@Localize["Grid_Column_UserName"]" Sortable="true" />
-        <PropertyColumn Property="@(u => u.FirstName)" Title="@Localize["Grid_Column_FirstName"]" Sortable="true" />
-        <PropertyColumn Property="@(u => u.LastName)" Title="@Localize["Grid_Column_LastName"]" Sortable="true" />
-        <PropertyColumn Property="@(u => string.Join(", ", u.Roles123.Select(r => r.Name)))" Title="@Localize["Grid_Column_Roles"]" Sortable="true" />
-        <TemplateColumn Title="@Localize["Grid_Column_Actions"]" Align="Align.End">
-            <FluentButton Title="@Localize["Grid_Column_Actions_EditUserData"]" OnClick="@(() => OnEditUser(context))">
-                <FluentIcon Value="@(Icon.FromType<Icons.Regular.Size20.Edit>())" />
-            </FluentButton>
-            <FluentButton Title="@Localize["Grid_Column_Actions_ChangePassword"]" OnClick="@(() => OnChangePassword(context))">
-                <FluentIcon Value="@(Icon.FromType<Icons.Regular.Size20.Password>())" />
-            </FluentButton>
-            <FluentButton Title="@Localize["Grid_Column_Actions_RemoveUser"]" OnClick="@(() => OnDeleteUser(context))">
-                <FluentIcon Value="@(Icon.FromType<Icons.Regular.Size20.Delete>())" Color="@Microsoft.FluentUI.AspNetCore.Components.Color.Custom" CustomColor="red" />
-            </FluentButton>
-        </TemplateColumn>
-    </FluentDataGrid>
-
-</ProgressOverlayPanel>
+    </ProgressOverlayPanel>
+</div>
 
 @code {
 
     IQueryable<UserRolesViewModel>? Users;
-
+    
+    public void Dispose()
+    {
+        RoleChangeNotifier.RolesChanged -= RefreshUsersAsync;
+    }
+    
     protected override async Task OnInitializedAsync()
     {
+        RoleChangeNotifier.RolesChanged += RefreshUsersAsync;
+
         if (Users is null){
             Users = await UserService.GetAllUsersWithRolesAsync();
         }
@@ -51,41 +61,51 @@
 
     async Task OnCreateUser()
     {
-        await DialogService.ShowDialogAsync<CreateUser>(new DialogParameters()
+        await DialogService.ShowDialogAsync<CreateUser>(options =>
         {
-            OnDialogResult = DialogService.CreateDialogCallback(this, OnUserDataChanged),
-            Modal = true,
-            PreventDismissOnOverlayClick = true,
+            options.Modal = true;
+            // options.Alignment = DialogAlignment.End;
+            // options.Size = DialogSize.Medium;
+            options.Header.CloseAction.Visible = true;
         });
+        await OnUserDataChanged();
     }
 
     async Task OnEditUser(UserRolesViewModel model)
     {
-        await DialogService.ShowPanelAsync<EditUser>(model, new DialogParameters()
+        await DialogService.ShowDialogAsync<EditUser>(options =>
         {
-            OnDialogResult = DialogService.CreateDialogCallback(this, OnUserDataChanged),
-            Modal = true,
-            PreventDismissOnOverlayClick = true
+            options.Modal = true;
+            options.Alignment = DialogAlignment.End;
+            options.Header.CloseAction.Visible = true;
+            options.Parameters.Add(nameof(EditUser.Content), new UserRolesViewModel
+            {
+                UserId = model.UserId, UserName = model.UserName, Email = model.Email,
+                FirstName = model.FirstName, LastName = model.LastName,
+                Roles = model.Roles, Roles123 = model.Roles123
+            });
         });
+        await OnUserDataChanged();
     }
 
     async Task OnChangePassword(UserRolesViewModel model)
     {
-        await DialogService.ShowPanelAsync<ChangeUserPassword>(new ChangePasswordViewModel(LocalizerChangePassword)
+        await DialogService.ShowDialogAsync<ChangeUserPassword>(options =>
+        {
+            options.Modal = true;
+            options.Alignment = DialogAlignment.End;
+            options.Header.CloseAction.Visible = true;
+            options.Parameters.Add(nameof(ChangeUserPassword.Content), new ChangePasswordViewModel(LocalizerChangePassword)
             {
                 UserId = model.UserId,
                 UserName = model.UserName,
                 Email = model.Email
-            }, new DialogParameters()
-        {
-                Modal = true,
-                PreventDismissOnOverlayClick = true
+            });
         });
     }
 
-    async Task OnUserDataChanged(DialogResult result)
+    async Task OnUserDataChanged()
     {
-        // Only reload users if not cancelled
         Users = await UserService.GetAllUsersWithRolesAsync();
     }
 
@@ -96,8 +116,7 @@
         string dialogTitle = Localize.GetString("Dlg_UserDeletion_Title");
         string dialogMessage = Localize.GetString("Dlg_UserDeletion_Message", model.UserName);
 
-        var dialog = await DialogService.ShowConfirmationAsync(dialogMessage, dialogResultYes, dialogResultNo, dialogTitle);
-        var result = await dialog.Result;
+        var result = await DialogService.ShowConfirmationAsync(dialogMessage, dialogTitle, dialogResultYes, dialogResultNo);
         if (!result.Cancelled)
         {
             if (await UserService.DeleteUserAsync(model.UserId))
@@ -107,5 +126,13 @@
             }
         }
     }
+
+    private Task RefreshUsersAsync() => InvokeAsync(async () =>
+    {
+        Users = null;
+        Users = await UserService.GetAllUsersWithRolesAsync();
+        
+        StateHasChanged();
+    });
 
 }

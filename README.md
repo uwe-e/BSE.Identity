@@ -2,6 +2,8 @@
 
 Blazor Server implementation with [Fluent UI Blazor components](https://www.fluentui-blazor.net/) of a [Microsoft.AspNetCore.Identity](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity?view=aspnetcore-7.0&tabs=visual-studio) **User Management** application.
 
+The Blazor client uses Fluent UI Blazor 5.2.0. Its component stylesheet is loaded by the Blazor host, and its JavaScript initializer is loaded automatically by Blazor Server.
+
 ![Management](/docs/images/User%20Management_2023-11-04_09-55-28.gif)
 
 ## MySQL
@@ -12,7 +14,7 @@ you need a mysql server. Tested versions of the [community edition](https://dev.
 - 5.7.33
 - 8.0.46
 
-The used **Pomelo.EntityFrameworkCore.MySql** database provider needs the used database version.
+The used **Microting.EntityFrameworkCore.MySql** database provider needs the used database version.
 
 ```
  builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>

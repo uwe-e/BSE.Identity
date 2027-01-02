@@ -1,4 +1,4 @@
-﻿using BSE.Identity.Blazor.Client.Shared;
+using BSE.Identity.Blazor.Client.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -8,7 +8,9 @@ namespace BSE.Identity.Blazor.Client.Components
     public class EditFormDialogBase : ComponentBase
     {
         [CascadingParameter]
-        public FluentDialog? Dialog { get; set; }
+        public IDialogInstance? Dialog { get; set; }
+
+        protected string FormId { get; } = $"dialog-form-{Guid.NewGuid():N}";
 
         public ErrorMessenger? ErrorMessenger;
 

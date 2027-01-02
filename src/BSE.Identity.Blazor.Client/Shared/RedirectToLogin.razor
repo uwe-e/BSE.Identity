@@ -1,22 +1,11 @@
 ﻿@inject NavigationManager NavigationManager
 
 @code {
-    protected override void OnInitialized()
+    protected override void OnAfterRender(bool firstRender)
     {
-        try
+        if (firstRender)
         {
             NavigationManager.NavigateTo("Identity/Account/Login", true);
-        }
-        catch(Exception)
-        {
-            /*
-             * Workaround:
-             * Microsoft.AspNetCore.Components.NavigationException
-             * HResult=0x80131500
-             * Message=Exception_WasThrown
-             * Source=Microsoft.AspNetCore.Components.Server
-             *
-             */
         }
     }
 }
